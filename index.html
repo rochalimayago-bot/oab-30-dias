@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OAB 30 Dias — Reta Final</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#667089;--bd:#dfe4ef;--pri:#2f55d4;--pri2:#e8edff;--ok:#1f9d55;--bad:#d33b3b;--warn:#e0a800;--blue:#2f7fd4;--sh:0 1px 3px rgba(20,30,60,.08),0 4px 14px rgba(20,30,60,.05)}
+[data-theme=dark]{--bg:#0f1420;--card:#171e2e;--tx:#e8ecf5;--mut:#98a3bd;--bd:#27314a;--pri:#7b97ff;--pri2:#212c4d;--ok:#3ccf7d;--bad:#ff6b6b;--warn:#f2c230;--blue:#5aa7ff;--sh:0 1px 3px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:.5rem .9rem}
+button:hover{border-color:var(--pri)}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+[data-theme=dark] button.pri{color:#0f1420}
+button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+button.sm{padding:.25rem .6rem;font-size:.85rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:.5rem .7rem;max-width:100%}
+textarea{width:100%;min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+h1,h2,h3{line-height:1.25;margin:.2em 0 .5em}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:1rem;box-shadow:var(--sh);margin-bottom:1rem}
+.muted{color:var(--mut);font-size:.9rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--pri2);color:var(--pri)}
+.pill.ok{background:rgba(31,157,85,.15);color:var(--ok)}.pill.bad{background:rgba(211,59,59,.15);color:var(--bad)}.pill.warn{background:rgba(224,168,0,.18);color:#a07800}
+[data-theme=dark] .pill.warn{color:var(--warn)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center}
+#login .box{max-width:420px;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:2rem 1.5rem;box-shadow:var(--sh)}
+#login .logo{font-size:3rem}
+#login h1{font-size:1.6rem}
+#login .err{color:var(--bad);font-size:.9rem;margin-top:1rem}
+.gbtn{display:inline-flex;gap:.6rem;align-items:center;padding:.7rem 1.2rem;font-weight:600;margin-top:1rem}
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bd)}
+.hd{max-width:1000px;margin:auto;padding:.6rem 1rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.05rem}
+.brand small{display:block;font-weight:500;color:var(--mut);font-size:.72rem}
+nav{display:flex;gap:.3rem;overflow-x:auto;max-width:1000px;margin:auto;padding:0 .6rem .5rem}
+nav button{border:none;background:none;white-space:nowrap;border-radius:99px;padding:.4rem .9rem;color:var(--mut);font-weight:600}
+nav button.on{background:var(--pri2);color:var(--pri)}
+main{max-width:1000px;margin:auto;padding:1rem}
+.user{display:flex;align-items:center;gap:.5rem;font-size:.85rem}
+.user img{width:28px;height:28px;border-radius:50%}
+@media(max-width:600px){.user .nm{display:none}}
+/* progress */
+.bar{height:10px;border-radius:99px;background:var(--bd);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .3s}
+.bar.g>i{background:var(--ok)}
+/* dias */
+details.dia{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:.6rem;box-shadow:var(--sh)}
+details.dia summary{list-style:none;cursor:pointer;padding:.8rem 1rem;display:flex;gap:.8rem;align-items:center}
+details.dia summary::-webkit-details-marker{display:none}
+.dnum{min-width:2.6rem;height:2.6rem;border-radius:12px;background:var(--pri2);color:var(--pri);display:flex;align-items:center;justify-content:center;font-weight:800}
+details.dia.full .dnum{background:var(--ok);color:#fff}
+.dia .body{padding:0 1rem 1rem}
+.topic{display:flex;gap:.6rem;padding:.4rem 0;cursor:pointer;align-items:flex-start}
+.topic input{width:1.2rem;height:1.2rem;margin-top:.2rem;accent-color:var(--pri)}
+.topic.done span{text-decoration:line-through;color:var(--mut)}
+/* questões */
+.subtabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
+.subtabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+[data-theme=dark] .subtabs button.on{color:#0f1420}
+.alt{display:flex;gap:.7rem;width:100%;text-align:left;margin:.4rem 0;padding:.7rem .9rem;align-items:flex-start}
+.alt b{min-width:1.4rem}
+.alt.sel{border-color:var(--pri);background:var(--pri2)}
+.alt.right{border-color:var(--ok);background:rgba(31,157,85,.14)}
+.alt.wrong{border-color:var(--bad);background:rgba(211,59,59,.12)}
+.coment{border-left:4px solid var(--pri);background:var(--pri2);padding:.8rem 1rem;border-radius:8px;margin-top:.8rem;font-size:.95rem}
+.coment.bad{border-color:var(--bad)}.coment.ok{border-color:var(--ok)}
+.coment p{margin:.4rem 0}
+.tipos button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+[data-theme=dark] .tipos button.on{color:#0f1420}
+.enun{white-space:pre-wrap}
+/* simulados */
+.exam-top{position:sticky;top:96px;z-index:10;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:.6rem 1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;box-shadow:var(--sh)}
+.timer{font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:800}
+.timer.low{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.4rem,1fr));gap:.35rem}
+.grid button{padding:.3rem 0;font-size:.85rem;border-radius:8px;position:relative}
+.grid button.ans{background:var(--pri2);border-color:var(--pri)}
+.grid button.mk{outline:2px solid var(--warn)}
+.grid button.cur{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid button.okq{background:rgba(31,157,85,.2);border-color:var(--ok)}
+.grid button.badq{background:rgba(211,59,59,.2);border-color:var(--bad)}
+.score{font-size:3rem;font-weight:800}
+/* painel */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:.9rem;text-align:center;box-shadow:var(--sh)}
+.stat b{display:block;font-size:1.8rem}
+.disc{margin:.7rem 0}
+.disc .l{display:flex;justify-content:space-between;font-size:.9rem;gap:.5rem}
+.c-r{--c:var(--bad)}.c-y{--c:var(--warn)}.c-b{--c:var(--blue)}.c-g{--c:var(--ok)}
+.disc .bar>i{background:var(--c)}
+.legend span{display:inline-flex;align-items:center;gap:.3rem;margin-right:.8rem;font-size:.82rem}
+.legend i{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.4rem .5rem;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:.6rem 1rem;border-radius:10px;z-index:50;max-width:90vw;box-shadow:var(--sh)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal .card{max-width:640px;width:100%;max-height:90vh;overflow:auto;margin:0}
+.rel-item{break-inside:avoid;border-bottom:1px solid var(--bd);padding:.5rem 0}
+#relatorio{display:block}
+@media print{
+ header,nav,.noprint,.toast,.modal,#login,button{display:none!important}
+ body{background:#fff;color:#000}
+ .card,.stat{box-shadow:none;border-color:#bbb}
+ main{max-width:none;padding:0}
+ .tab:not(.printme){display:none!important}
+ .bar{border:1px solid #ccc}
+ .bar>i,.grid button,.pill,.coment,.dnum{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ :root,[data-theme=dark]{--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--bd:#ccc}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+ <div class="box">
+  <div class="logo">⚖️</div>
+  <h1>OAB 30 Dias — Reta Final</h1>
+  <p class="muted">Cronograma, questões comentadas, simulados e relatório de desempenho para a 1ª fase da OAB.</p>
+  <button class="gbtn pri" id="btnLogin">
+   <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+   Entrar com Google</button>
+  <div class="err hidden" id="loginErr"></div>
+  <p class="muted" style="margin-top:1.5rem">Seu progresso fica salvo na sua conta e é privado.</p>
+ </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+ <header>
+  <div class="hd">
+   <div class="brand">⚖️ OAB 30 Dias<small>Reta Final • 1ª fase</small></div>
+   <div class="grow"></div>
+   <button class="sm" id="btnTheme" title="Alternar tema claro/escuro">🌓</button>
+   <div class="user"><img id="uImg" alt=""><span class="nm" id="uName"></span><button class="sm" id="btnOut">Sair</button></div>
+  </div>
+  <nav id="nav">
+   <button data-tab="dias" class="on">📅 30 Dias</button>
+   <button data-tab="questoes">📝 Questões &amp; Erros</button>
+   <button data-tab="simulados">🎯 Simulados</button>
+   <button data-tab="painel">📊 Painel &amp; Relatório</button>
+  </nav>
+ </header>
+ <main>
+  <section id="tab-dias" class="tab"></section>
+  <section id="tab-questoes" class="tab hidden"></section>
+  <section id="tab-simulados" class="tab hidden"></section>
+  <section id="tab-painel" class="tab hidden printme"></section>
+ </main>
+</div>
+<div id="toastBox"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDocs,getDoc,collection,deleteDoc,addDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDj3av-7nRhu5Zi_6Wtw5lHoLU3FB268p8",
+  authDomain: "oab-30-dias.firebaseapp.com",
+  projectId: "oab-30-dias",
+  storageBucket: "oab-30-dias.firebasestorage.app",
+  messagingSenderId: "1005814724446",
+  appId: "1:1005814724446:web:ff6f11686df70c953b01cf"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+/* ================= DADOS ================= */
+const DIAS = [
+ ["Ética Profissional I","Ética",["Estatuto da Advocacia (Lei 8.906/94): atividade de advocacia, inscrição e requisitos","Incompatibilidades e impedimentos (arts. 27 a 30)","Direitos e prerrogativas do advogado (art. 7º): sala de Estado Maior, inviolabilidade, prisão em flagrante","Advogado empregado e honorários: contratuais, sucumbenciais e arbitrados"]],
+ ["Ética Profissional II","Ética",["Código de Ética e Disciplina: deveres, sigilo profissional e publicidade","Infrações e sanções disciplinares (arts. 34 a 40) e prescrição (art. 43)","Processo disciplinar, recursos e Tribunal de Ética","Estrutura da OAB: Conselho Federal, Seccionais, Subseções e Caixa de Assistência","Sociedade de advogados e advocacia pública"]],
+ ["Direito Civil I","Civil",["LINDB: vigência, antinomias, integração e direito intertemporal","Pessoas naturais e jurídicas: capacidade, domicílio, desconsideração (art. 50)","Bens e fatos jurídicos: negócio jurídico, defeitos, invalidade","Prescrição e decadência (arts. 189 a 211)"]],
+ ["Direito Civil II","Civil",["Obrigações: modalidades, transmissão, adimplemento e inadimplemento","Contratos em geral: princípios, vícios redibitórios e evicção","Contratos em espécie: compra e venda, doação, locação, mandato, fiança","Responsabilidade civil: elementos, objetiva e subjetiva, prazo do art. 206"]],
+ ["Direito Civil III","Civil",["Posse: classificação, efeitos e proteção possessória","Propriedade, aquisição e perda; usucapião (espécies e prazos)","Direitos reais sobre coisa alheia: servidões, usufruto, hipoteca, penhor","Condomínio edilício e multipropriedade"]],
+ ["Direito Civil IV — Família e Sucessões","Civil",["Casamento, regimes de bens e união estável","Divórcio, alimentos e guarda","Filiação, poder familiar e bem de família","Sucessão legítima, ordem de vocação e herdeiros necessários","Sucessão testamentária, legítima (50%), inventário e partilha"]],
+ ["Processo Civil I","Processo Civil",["Normas fundamentais do CPC/2015 e contagem de prazos (dias úteis)","Jurisdição, competência (absoluta e relativa) e cooperação","Partes, procuradores, litisconsórcio e intervenção de terceiros","Honorários, gratuidade da justiça e despesas (arts. 82 a 102)"]],
+ ["Processo Civil II","Processo Civil",["Petição inicial, indeferimento, improcedência liminar e tutelas provisórias","Resposta do réu: contestação, reconvenção e revelia","Provas: ônus, ata notarial, prova pericial e prova testemunhal","Sentença, coisa julgada e remessa necessária"]],
+ ["Processo Civil III","Processo Civil",["Recursos: apelação, agravo de instrumento, embargos, REsp/RE e prazos","Cumprimento de sentença: obrigação de pagar, fazer e não fazer","Execução de título extrajudicial, penhora e embargos","Procedimentos especiais: possessórias, monitória, inventário, consignação","Juizados Especiais (Lei 9.099/95) e Mandado de Segurança (Lei 12.016/09)"]],
+ ["Direito Constitucional I","Constitucional",["Direitos e garantias fundamentais: art. 5º e remédios constitucionais","Direitos sociais, nacionalidade e direitos políticos","Partidos políticos e organização do Estado: União, Estados, Municípios","Competências legislativas e administrativas (arts. 21 a 24)"]],
+ ["Direito Constitucional II","Constitucional",["Poder Legislativo: processo legislativo, MP e CPI","Poder Executivo e Poder Judiciário: composição e garantias","Funções essenciais à Justiça: MP, Advocacia, Defensoria","Controle de constitucionalidade: ADI, ADC, ADPF, ADO e legitimados (art. 103)","Súmulas Vinculantes mais cobradas e Defesa do Estado"]],
+ ["Direito Penal I — Parte Geral","Penal",["Princípios, aplicação da lei penal no tempo e no espaço","Teoria do crime: tipicidade, ilicitude, culpabilidade","Excludentes, dolo, culpa, tentativa e desistência (art. 14)","Concurso de crimes, penas, dosimetria e Súmula 231 STJ","Extinção da punibilidade e prescrição"]],
+ ["Direito Penal II — Parte Especial","Penal",["Crimes contra a pessoa: homicídio, lesão, periclitação da vida","Crimes contra o patrimônio: furto, roubo, extorsão, estelionato, receptação","Crimes contra a dignidade sexual e a fé pública","Crimes contra a Administração Pública: peculato, corrupção, concussão","Legislação extravagante: Maria da Penha, Drogas, Estatuto do Desarmamento"]],
+ ["Processo Penal I","Processo Penal",["Inquérito policial, prazos e arquivamento; ação penal","Competência, questões e processos incidentes","Provas: ilicitude, cadeia de custódia, interrogatório","Prisões: flagrante, preventiva (art. 312), temporária, audiência de custódia"]],
+ ["Processo Penal II","Processo Penal",["Procedimentos: comum, sumário, júri (resposta em 10 dias)","Nulidades, sentença e suspensão condicional do processo","Recursos e ações autônomas: HC, revisão criminal","Execução Penal (LEP): progressão, remição e regimes","Juizados Criminais e acordo de não persecução penal"]],
+ ["Direito do Trabalho I","Trabalho",["Relação de emprego, requisitos, empregador e grupo econômico","Contrato de trabalho: modalidades e alteração contratual","Jornada, horas extras, banco de horas, intervalos e sobreaviso","Remuneração, salário, equiparação e adicionais"]],
+ ["Direito do Trabalho II","Trabalho",["Férias, 13º salário, FGTS e repouso semanal remunerado","Rescisão: justa causa, aviso prévio proporcional e verbas","Estabilidades e garantias provisórias (gestante, cipeiro, acidentado)","Direito coletivo: sindicatos, convenções, acordos e greve","Reforma trabalhista: terceirização, teletrabalho, trabalho intermitente"]],
+ ["Processo do Trabalho","Processo do Trabalho",["Competência da Justiça do Trabalho (art. 114 CF)","Reclamação, audiência, revelia e confissão","Provas e ônus da prova; honorários de sucumbência (art. 791-A)","Recursos trabalhistas: RO, agravo de petição, RR e prazos","Execução trabalhista, depósito recursal e Súmulas do TST"]],
+ ["Direito Administrativo I","Administrativo",["Princípios e organização administrativa: autarquias, fundações, empresas estatais","Poderes da administração e atos administrativos (atributos, vícios)","Serviços públicos e concessões (Lei 8.987/95)","Agentes públicos: Súmulas Vinculantes (13) e regime estatutário"]],
+ ["Direito Administrativo II","Administrativo",["Licitações e contratos: Lei 14.133/21, modalidades e contratação direta","Responsabilidade civil do Estado (art. 37 §6º CF)","Improbidade administrativa: Lei 8.429/92 alterada pela Lei 14.230/21","Bens públicos, intervenção do Estado na propriedade e desapropriação"]],
+ ["Direito Tributário","Tributário",["Sistema Tributário Nacional, espécies de tributos e art. 3º CTN","Princípios e imunidades (art. 150 CF): legalidade, anterioridade, imunidade recíproca","Competência tributária e repartição de receitas","Obrigação tributária, fato gerador, sujeito passivo e responsabilidade","Crédito tributário: suspensão, extinção, exclusão, prescrição e decadência","Impostos em espécie: ICMS, ISS, IPTU, ITBI e IR"]],
+ ["Direito Empresarial","Empresarial",["Empresário, estabelecimento, nome empresarial e registro","Sociedades: limitada, anônima, simples e responsabilidade dos sócios","Títulos de crédito: letra de câmbio, nota promissória, cheque e duplicata","Falência e recuperação judicial/extrajudicial (Lei 11.101/05)","Contratos empresariais e propriedade industrial"]],
+ ["Consumidor, ECA e Ambiental","Consumidor/ECA/Ambiental",["CDC: relação de consumo, responsabilidade pelo fato e vício, decadência","CDC: práticas abusivas, cláusulas abusivas e proteção contratual","ECA: direitos fundamentais, atos infracionais e medidas socioeducativas","Direito Ambiental: princípios, licenciamento, responsabilidade e Código Florestal"]],
+ ["Direitos Humanos, Internacional, Financeiro, Previdenciário, Eleitoral e Filosofia","Disciplinas menores",["Direitos Humanos: Pacto de São José, Corte IDH e tratados","Direito Internacional: tratados, nacionalidade, extradição e homologação de sentença","Financeiro: orçamento, LRF e princípios orçamentários","Previdenciário: segurados, benefícios e carência; Eleitoral: inelegibilidades e crimes","Filosofia do Direito e Sociologia Jurídica: principais autores e correntes"]],
+ ["Revisão intensiva de erros I","Revisão",["Refazer todos os erros do Caderno de Erros — tipo Conteúdo","Refazer erros de Legislação e reler os artigos correspondentes","Rever súmulas e prazos que mais errou","Anotar em flashcards os 10 temas mais errados"]],
+ ["Ética + matérias de maior peso","Revisão",["Ética Profissional: reler Estatuto, CED e Regulamento Geral (maior peso: 8 questões)","Resolver 30 questões de Ética e comentar cada erro","Constitucional + Civil: pontos mais cobrados","Processo Civil + Penal: prazos e artigos-chave"]],
+ ["Revisão intensiva de erros II","Revisão",["Refazer erros de Interpretação e Atenção","Revisão de Processo Penal e Penal: súmulas e prazos","Revisão de Trabalho e Processo do Trabalho","Revisão de Administrativo e Tributário: princípios e súmulas"]],
+ ["Revisão final de maior peso","Revisão",["Questões de Ética e Estatuto — segunda rodada","Empresarial, Consumidor, ECA e disciplinas menores: resumo rápido","Resolver questões do Caderno de Erros ainda não dominadas","Organizar o que vai levar para a prova e dormir bem"]],
+ ["Simulado geral (80 questões)","Simulado",["Fazer simulado completo no modo Prova Real (5 horas)","Corrigir todos os erros e classificá-los","Identificar as 3 disciplinas mais fracas","Reforçar com questões dessas disciplinas"]],
+ ["Revisão de artigos-chave e véspera","Revisão",["Reler artigos-chave: Estatuto (arts. 7º, 28, 34, 43), CPC, CP, CPP, CLT","Revisar prazos: recursos, prescrição, decadência","Reler o Caderno de Erros pela última vez","Preparar documentos, local da prova e descansar"]]
+].map((d,i)=>({n:i+1,t:d[0],disc:d[1],topics:d[2]}));
+
+// [disciplina, enunciado, alternativas, gabarito, comentario, artigo]
+const BANCO_RAW = [
+["Ética","A pretensão à punibilidade das infrações disciplinares prescreve em quanto tempo, contado da constatação oficial do fato pela OAB?",["1 ano","3 anos","5 anos","10 anos"],"C","A pretensão à punibilidade prescreve em 5 anos, contados da data da constatação oficial do fato. A prescrição é interrompida com a instauração do processo disciplinar ou a notificação válida do representado e é de 3 anos se houver paralisação do processo por mais de 3 anos (prescrição intercorrente).","Art. 43 da Lei 8.906/94"],
+["Ética","Marcos, policial civil, deseja inscrever-se nos quadros da OAB como advogado. Sobre a situação, é correto afirmar que:",["Poderá exercer a advocacia apenas contra a Fazenda Pública.","Há incompatibilidade: o cargo de natureza policial veda totalmente o exercício da advocacia.","Há mero impedimento, que o proíbe de advogar apenas contra o órgão a que serve.","Poderá advogar normalmente fora do horário de expediente."],"B","Os ocupantes de cargos ou funções de direção ou de natureza policial de qualquer natureza são INCOMPATÍVEIS com a advocacia (proibição total, e não apenas parcial). Os impedimentos (art. 30) é que proíbem o exercício apenas contra certas pessoas.","Art. 28, V, da Lei 8.906/94"],
+["Ética","Em que hipótese o advogado poderá ser preso em flagrante por motivo ligado ao exercício da profissão?",["Em qualquer crime, desde que comunicada a OAB em 24 horas.","Somente em caso de crime inafiançável, com a presença de representante da OAB na lavratura do auto.","Nunca, em razão da inviolabilidade profissional.","Em crime afiançável, desde que pague fiança imediatamente."],"B","O advogado somente pode ser preso em flagrante, por motivo ligado ao exercício da profissão, em caso de crime inafiançável, devendo a lavratura do auto ser acompanhada de representante da OAB, sob pena de nulidade. Nos demais casos, a comunicação à OAB é obrigatória.","Art. 7º, § 3º e inciso IV, da Lei 8.906/94"],
+["Ética","Sobre a publicidade profissional do advogado, de acordo com o Código de Ética e Disciplina, é correto afirmar:",["É permitida a divulgação de valores de honorários e de gratuidade para captação de clientela.","A publicidade deve ter caráter meramente informativo, sendo vedada a mercantilização e a captação de clientela.","É permitido o uso de outdoors, desde que identifique o advogado.","É permitida a participação em programas de rádio e TV para responder consultas de ouvintes."],"B","A publicidade profissional deve ter caráter meramente informativo e primar pela discrição e sobriedade, sem ostentação ou mercantilização. É vedada a captação de clientela, o uso de outdoors e meios de massa semelhantes, e a divulgação de valores ou da gratuidade da consulta para angariar causas.","Arts. 39 a 47 do CED/OAB"],
+["Civil","Qual é o prazo prescricional da pretensão de reparação civil?",["1 ano","3 anos","5 anos","10 anos"],"B","A pretensão de reparação civil prescreve em 3 anos. O prazo geral (residual) é de 10 anos (art. 205), mas o art. 206, § 3º, V, estabelece o prazo específico de 3 anos para a reparação civil.","Art. 206, § 3º, V, do Código Civil"],
+["Civil","Pedro, com 17 anos, sem assistência de seus pais, celebrou contrato de compra e venda. Esse negócio jurídico é:",["Nulo, pois o menor é absolutamente incapaz.","Anulável, pois o menor de 18 e maior de 16 é relativamente incapaz.","Válido, pois a idade de 17 anos garante capacidade plena.","Inexistente, por falta de agente capaz."],"B","São absolutamente incapazes apenas os menores de 16 anos. Os maiores de 16 e menores de 18 são relativamente incapazes (art. 4º, I), e o negócio por eles celebrado sem assistência é anulável (art. 171, I), podendo ser confirmado.","Arts. 3º, 4º, I, e 171, I, do Código Civil"],
+["Civil","Maria exerce posse ininterrupta e sem oposição, há 10 anos, sobre imóvel urbano sem justo título, nele estabelecendo sua moradia habitual. Que usucapião pode ser alegada?",["Usucapião extraordinária, com prazo reduzido para 10 anos.","Usucapião ordinária, pois dispensa justo título.","Usucapião especial urbana, de 5 anos.","Não há usucapião possível, pois falta justo título."],"A","A usucapião extraordinária exige 15 anos, sem justo título e boa-fé, mas o prazo reduz-se a 10 anos se o possuidor estabeleceu no imóvel a sua moradia habitual ou realizou obras ou serviços produtivos.","Art. 1.238, parágrafo único, do Código Civil"],
+["Civil","João, casado e com dois filhos, deseja elaborar testamento. Qual a parte do patrimônio de que poderá dispor livremente?",["Todo o patrimônio.","Um terço.","Metade do patrimônio.","Dois terços."],"C","Havendo herdeiros necessários (descendentes, ascendentes e cônjuge), o testador só poderá dispor de metade da herança (parte disponível). A outra metade é a legítima, garantida por lei.","Arts. 1.845 e 1.846 do Código Civil"],
+["Processo Civil","Qual é o prazo e a forma de contagem para o réu apresentar contestação no procedimento comum?",["15 dias corridos.","15 dias úteis.","10 dias úteis.","5 dias úteis."],"B","O prazo para contestar é de 15 dias, e no CPC/2015 todos os prazos processuais são contados apenas em dias úteis.","Arts. 335 e 219 do CPC"],
+["Processo Civil","Qual o prazo para oposição de embargos de declaração?",["3 dias","5 dias","10 dias","15 dias"],"B","Os embargos de declaração são opostos no prazo de 5 dias (úteis), em petição dirigida ao juiz, com indicação do erro, obscuridade, contradição ou omissão. Interrompem o prazo para os demais recursos.","Art. 1.023 do CPC"],
+["Processo Civil","Na sentença condenatória, os honorários advocatícios sucumbenciais serão fixados entre:",["5% e 10% do valor da condenação.","10% e 20% do valor da condenação.","20% e 30% do valor da condenação.","Livremente pelo juiz, sem limites."],"B","Os honorários serão fixados entre o mínimo de 10% e o máximo de 20% sobre o valor da condenação, do proveito econômico ou, não sendo possível mensurá-lo, do valor atualizado da causa.","Art. 85, § 2º, do CPC"],
+["Constitucional","O habeas data é o remédio constitucional adequado para:",["Proteger a liberdade de locomoção.","Assegurar o conhecimento de informações relativas à pessoa do impetrante, constantes de registros públicos, e retificar dados.","Proteger direito líquido e certo contra ato ilegal de autoridade.","Viabilizar o exercício de direitos inviabilizados por falta de norma regulamentadora."],"B","O habeas data garante o conhecimento e a retificação de informações do próprio impetrante constantes de registros ou bancos de dados de entidades governamentais ou de caráter público. A alternativa A é do habeas corpus, a C do mandado de segurança e a D do mandado de injunção.","Art. 5º, LXXII, da CF/88"],
+["Constitucional","Não possui legitimidade para propor Ação Direta de Inconstitucionalidade perante o STF:",["Governador de Estado.","Conselho Federal da OAB.","Prefeito Municipal.","Partido político com representação no Congresso Nacional."],"C","O rol do art. 103 da CF é taxativo: Presidente da República, Mesas do Senado, da Câmara e de Assembleia Legislativa, Governador, PGR, Conselho Federal da OAB, partido político com representação no Congresso e confederação sindical ou entidade de classe de âmbito nacional. Prefeito não consta.","Art. 103 da CF/88"],
+["Constitucional","A medida provisória tem eficácia por quanto tempo, a partir de sua publicação?",["30 dias, prorrogável por igual período.","60 dias, prorrogável uma vez por igual período.","90 dias, sem prorrogação.","120 dias improrrogáveis."],"B","A medida provisória perde a eficácia se não convertida em lei no prazo de 60 dias, prorrogável uma vez por igual período. O prazo fica suspenso durante o recesso do Congresso Nacional.","Art. 62, §§ 3º e 7º, da CF/88"],
+["Penal","Quanto ao crime tentado, a pena será diminuída:",["De um sexto a um terço.","De um terço a dois terços.","De metade a dois terços.","Em um terço, fixo."],"B","Salvo disposição em contrário, pune-se a tentativa com a pena do crime consumado diminuída de 1/3 a 2/3. O critério é o iter criminis percorrido: quanto mais próximo da consumação, menor a redução.","Art. 14, parágrafo único, do CP"],
+["Penal","Nos termos da Súmula 231 do STJ, a incidência da circunstância atenuante:",["Pode reduzir a pena abaixo do mínimo legal.","Não pode conduzir à redução da pena abaixo do mínimo legal.","Somente pode ser aplicada na segunda fase se for agravante.","Aplica-se apenas aos crimes dolosos."],"B","A Súmula 231 do STJ dispõe que a incidência da circunstância atenuante não pode conduzir à redução da pena abaixo do mínimo legal, pois a pena só pode ficar aquém do mínimo por causa de diminuição (3ª fase).","Súmula 231 do STJ"],
+["Penal","Um agente pratica conduta criminosa aos 17 anos, mas o resultado só ocorre após completar 18 anos. Qual a consequência?",["Aplica-se o Código Penal, pois a idade vale no resultado.","Aplica-se o ECA, pois o crime considera-se praticado no momento da ação ou omissão.","Aplica-se a pena de adulto reduzida.","Não responde por falta de imputabilidade ao tempo do resultado."],"B","Adota-se a teoria da atividade: considera-se praticado o crime no momento da ação ou omissão, ainda que outro seja o momento do resultado. Aos 17 anos o agente é inimputável (art. 27) e responde por ato infracional.","Arts. 4º e 27 do CP"],
+["Processo Penal","Qual o prazo para o acusado apresentar resposta à acusação, no procedimento comum ordinário?",["5 dias","10 dias","15 dias","20 dias"],"B","O acusado será citado para responder à acusação, por escrito, no prazo de 10 dias. A resposta é obrigatória: se não apresentada, o juiz nomeia defensor para oferecê-la.","Art. 396 do CPP"],
+["Processo Penal","Durante o inquérito policial, o juiz pode decretar prisão preventiva de ofício?",["Sim, sempre que houver risco à ordem pública.","Não; somente mediante requerimento do MP, do querelante ou do assistente, ou representação da autoridade policial.","Sim, desde que ouvido o MP.","Sim, se o crime for hediondo."],"B","Após o Pacote Anticrime (Lei 13.964/19), é vedada a decretação de prisão preventiva de ofício pelo juiz, mesmo no curso da ação penal. Depende de requerimento do MP, do querelante ou assistente, ou de representação da autoridade policial.","Art. 311 do CPP"],
+["Processo Penal","Estando o indiciado preso, o inquérito policial deve ser concluído em:",["5 dias","10 dias","15 dias","30 dias"],"B","Se o indiciado estiver preso (em flagrante ou preventivamente), o inquérito deve terminar em 10 dias, contados do dia da prisão. Estando solto, o prazo é de 30 dias, prorrogável.","Art. 10 do CPP"],
+["Trabalho","O adicional mínimo constitucional pela hora extraordinária é de:",["20%","30%","50%","100%"],"C","A Constituição assegura remuneração do serviço extraordinário superior, no mínimo, em 50% à do normal. O limite diário é de 2 horas extras (art. 59 da CLT).","Art. 7º, XVI, da CF/88"],
+["Trabalho","Quanto às férias, segundo a CLT após a reforma trabalhista, é correto afirmar que:",["Não podem ser fracionadas em nenhuma hipótese.","Podem ser usufruídas em até três períodos, sendo que um deles não pode ser inferior a 14 dias corridos e os demais não inferiores a 5 dias.","Podem ser divididas em quantos períodos o empregado quiser.","Só podem ser fracionadas para menores de 18 e maiores de 50 anos."],"B","Com a reforma, as férias podem ser usufruídas em até três períodos, mediante concordância do empregado, desde que um deles tenha pelo menos 14 dias corridos e os demais não sejam inferiores a 5 dias corridos cada um.","Art. 134, § 1º, da CLT"],
+["Trabalho","Empregado dispensado sem justa causa, com 5 anos completos de serviço, terá direito a aviso prévio de:",["30 dias","35 dias","45 dias","90 dias"],"C","O aviso prévio proporcional é de 30 dias mais 3 dias por ano completo de serviço, até o máximo de 90 dias. Com 5 anos: 30 + (3 × 5) = 45 dias.","Lei 12.506/2011, art. 1º, parágrafo único"],
+["Processo do Trabalho","Qual o prazo para interposição de Recurso Ordinário na Justiça do Trabalho?",["5 dias úteis","8 dias úteis","10 dias úteis","15 dias úteis"],"B","Os recursos trabalhistas (RO, RR, agravo de petição etc.) têm prazo de 8 dias, exceto embargos de declaração (5 dias). Os prazos são contados em dias úteis desde a Reforma Trabalhista.","Arts. 895 e 775 da CLT"],
+["Administrativo","Não é modalidade de licitação prevista na Lei 14.133/2021:",["Pregão.","Concorrência.","Tomada de preços.","Diálogo competitivo."],"C","A Lei 14.133/2021 prevê as modalidades pregão, concorrência, concurso, leilão e diálogo competitivo. Tomada de preços e convite foram extintas.","Art. 28 da Lei 14.133/2021"],
+["Administrativo","Após a Lei 14.230/2021, a configuração de ato de improbidade administrativa exige:",["Apenas a ilegalidade do ato, em responsabilidade objetiva.","Conduta dolosa; não se pune a mera culpa.","Dolo ou culpa grave, indistintamente.","Apenas o enriquecimento ilícito de terceiros."],"B","Com a reforma, só há improbidade se houver ato doloso. A culpa ou a mera ilegalidade, sem intenção de lesar, não configuram improbidade. A prescrição passou a ser de 8 anos.","Art. 1º, §§ 1º a 3º, da Lei 8.429/92"],
+["Tributário","Não é característica do tributo, segundo a definição legal do CTN:",["Prestação pecuniária compulsória.","Instituída em lei.","Cobrada mediante atividade administrativa plenamente vinculada.","Constituir sanção de ato ilícito."],"D","Tributo é prestação pecuniária compulsória, que não constitua sanção de ato ilícito, instituída em lei e cobrada mediante atividade administrativa plenamente vinculada. A multa é sanção e, por isso, não é tributo.","Art. 3º do CTN"],
+["Tributário","O IPI, como exceção ao princípio da anterioridade anual, pode ser cobrado:",["Apenas no exercício seguinte.","No mesmo exercício da publicação, observados 90 dias (noventena).","Imediatamente após a publicação.","Após 180 dias."],"B","IPI, IOF, II, IE e imposto extraordinário de guerra excepcionam a anterioridade anual. O IPI, porém, respeita a anterioridade nonagesimal: só pode ser cobrado após 90 dias da publicação da lei.","Art. 150, § 1º, e III, c, da CF/88"],
+["Empresarial","Segundo o Código Civil, a desconsideração da personalidade jurídica é admitida em caso de:",["Qualquer inadimplemento da sociedade.","Abuso da personalidade jurídica, caracterizado por desvio de finalidade ou confusão patrimonial.","Simples insuficiência patrimonial da sociedade.","Dissolução irregular da sociedade, sem outro requisito."],"B","A desconsideração (teoria maior) exige abuso, caracterizado por desvio de finalidade ou confusão patrimonial. A mera insolvência ou inadimplemento não basta, e a Lei 13.874/19 reforçou os requisitos.","Art. 50 do Código Civil"],
+["Empresarial","O prazo para apresentação de cheque emitido e pagável na mesma praça é de:",["15 dias","30 dias","60 dias","6 meses"],"B","O cheque deve ser apresentado em 30 dias, se emitido na mesma praça de pagamento, ou 60 dias, se em praça diversa, contados da data de emissão.","Art. 33 da Lei 7.357/85"],
+["Consumidor","O direito de reclamar por vícios aparentes de produto durável decai em:",["30 dias","60 dias","90 dias","5 anos"],"C","O prazo decadencial para reclamar de vícios aparentes ou de fácil constatação é de 30 dias (não duráveis) e 90 dias (duráveis), contados da entrega efetiva do produto. Para o fato do produto, a prescrição é de 5 anos (art. 27).","Art. 26, II, do CDC"],
+["ECA","A medida socioeducativa de internação não pode exceder o prazo de:",["1 ano","2 anos","3 anos","5 anos"],"C","A internação não comporta prazo determinado, devendo sua manutenção ser reavaliada no máximo a cada 6 meses; em nenhuma hipótese excederá 3 anos. Atingido o limite, o adolescente é liberado, colocado em semiliberdade ou liberdade assistida.","Art. 121, §§ 2º e 3º, do ECA"],
+["Ambiental","Segundo a Súmula 623 do STJ, as obrigações ambientais possuem natureza:",["Pessoal, não acompanhando o imóvel.","Propter rem, podendo ser exigidas do proprietário ou possuidor atual.","Contratual.","Subjetiva, dependendo de culpa."],"B","As obrigações ambientais têm natureza propter rem: aderem à coisa e podem ser exigidas do proprietário ou possuidor atual e/ou dos anteriores. A responsabilidade civil ambiental é objetiva, baseada no risco integral.","Súmula 623 do STJ; art. 14, § 1º, da Lei 6.938/81"],
+["Direitos Humanos","Sobre a prisão civil por dívida, a Súmula Vinculante 25 do STF estabelece que:",["É lícita a prisão do depositário infiel.","É ilícita a prisão civil de depositário infiel, qualquer que seja a modalidade de depósito.","Só é lícita a prisão por dívida de aluguel.","A prisão civil é vedada inclusive para o devedor de pensão alimentícia."],"B","Pelo Pacto de São José da Costa Rica, só se admite prisão civil por inadimplemento voluntário e inescusável de pensão alimentícia. A SV 25 consolidou a ilicitude da prisão do depositário infiel.","Art. 7º, 7, do Pacto de São José; SV 25"]
+];
+
+function hash(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
+const BANCO = BANCO_RAW.map((r,i)=>({id:'b'+(i+1),disciplina:r[0],enunciado:r[1],alternativas:r[2],gabarito:r[3],comentario:r[4],artigo:r[5]}));
+
+const DEMO = {id:'demo-xli',exame:'Exame XLI — Demonstração',ano:2024,demo:true,questoes:[
+ {numero:1,disciplina:'Ética',enunciado:'O advogado Carlos vale-se de agenciador de causas, mediante participação nos honorários a receber. Qual a sanção disciplinar aplicável, em regra, a essa infração?',alternativas:['Censura','Suspensão','Exclusão','Multa isolada'],gabarito:'A',comentario:'Valer-se de agenciador de causas mediante participação nos honorários é infração prevista no art. 34, III, e a sanção correspondente é a censura (art. 36, I), que também pode ser convertida em advertência em ofício reservado (art. 36, parágrafo único).',artigo:'Arts. 34, III, e 36, I, da Lei 8.906/94'},
+ {numero:2,disciplina:'Civil',enunciado:'Os pais concedem emancipação voluntária a filho de 16 anos. Para ter validade, é necessário:',alternativas:['Homologação judicial, sempre.','Instrumento público, independentemente de homologação judicial.','Registro apenas no cartório de imóveis.','Autorização do Ministério Público.'],gabarito:'B',comentario:'A emancipação voluntária é concedida por ambos os pais, ou por um deles na falta do outro, mediante instrumento público, independentemente de homologação judicial, se o menor tiver 16 anos completos.',artigo:'Art. 5º, parágrafo único, I, do Código Civil'},
+ {numero:3,disciplina:'Processo Civil',enunciado:'Em ação de reintegração de posse de bem imóvel, a competência territorial será do foro:',alternativas:['De domicílio do réu, de forma relativa.','De eleição pelas partes.','Da situação da coisa, com competência absoluta.','De domicílio do autor.'],gabarito:'C',comentario:'Nas ações possessórias imobiliárias, o foro é o da situação da coisa, e essa competência é absoluta.',artigo:'Art. 47, §§ 1º e 2º, do CPC'},
+ {numero:4,disciplina:'Constitucional',enunciado:'Uma medida provisória foi publicada e não apreciada pelo Congresso Nacional nos primeiros 60 dias. O que ocorre?',alternativas:['Perde eficácia imediatamente.','É automaticamente convertida em lei.','Tem o prazo prorrogado, uma vez, por mais 60 dias.','É arquivada pelo Presidente da República.'],gabarito:'C',comentario:'A MP tem vigência de 60 dias, prorrogável uma única vez por igual período. Se não for convertida em lei nesse prazo, perde a eficácia desde a edição.',artigo:'Art. 62, § 3º, da CF/88'},
+ {numero:5,disciplina:'Penal',enunciado:'Agente com 17 anos desfere facada contra a vítima e esta morre dias depois, quando o agente já completou 18 anos. A lei aplicável é:',alternativas:['O Código Penal, pois vale a data do resultado.','O ECA, pois vale a data da conduta (teoria da atividade).','A lei mais benéfica entre ambos.','Aplica-se o CP com atenuante da menoridade.'],gabarito:'B',comentario:'O tempo do crime é o da ação ou omissão (teoria da atividade), ainda que outro seja o do resultado. Como o agente era menor de 18 na conduta, é inimputável e sujeita-se ao ECA.',artigo:'Arts. 4º e 27 do CP'},
+ {numero:6,disciplina:'Processo Penal',enunciado:'O prazo para conclusão do inquérito policial, estando o indiciado preso em flagrante, é de:',alternativas:['10 dias','15 dias','30 dias','60 dias'],gabarito:'A',comentario:'Estando preso o indiciado, o inquérito deve terminar em 10 dias, contados do dia da execução da ordem de prisão. Se solto, 30 dias.',artigo:'Art. 10 do CPP'},
+ {numero:7,disciplina:'Trabalho',enunciado:'A empregada gestante tem estabilidade provisória desde:',alternativas:['O parto até 1 ano depois.','A confirmação da gravidez até 5 meses após o parto.','O início da gravidez até 120 dias após o parto.','A comunicação ao empregador até 30 dias após o parto.'],gabarito:'B',comentario:'É vedada a dispensa arbitrária ou sem justa causa da empregada gestante desde a confirmação da gravidez (fato objetivo, ainda que o empregador não saiba) até cinco meses após o parto.',artigo:'Art. 10, II, b, do ADCT; Súmula 244 do TST'},
+ {numero:8,disciplina:'Administrativo',enunciado:'O Prefeito nomeia sua irmã para o cargo em comissão de chefe de gabinete de uma Secretaria Municipal. A conduta:',alternativas:['É válida, pois o cargo é de livre nomeação.','É válida, desde que a irmã seja qualificada.','Viola a Súmula Vinculante 13, por caracterizar nepotismo.','Só será ilegal se houver lei municipal proibindo.'],gabarito:'C',comentario:'A SV 13 veda a nomeação de cônjuge, companheiro ou parente em linha reta, colateral ou por afinidade, até o terceiro grau, da autoridade nomeante, para cargo em comissão. Irmão é parente colateral de 2º grau. A vedação decorre diretamente dos princípios do art. 37 da CF, sem necessidade de lei.',artigo:'Súmula Vinculante 13 do STF; art. 37, caput, da CF/88'},
+ {numero:9,disciplina:'Tributário',enunciado:'O Município pretende cobrar IPTU de imóvel pertencente à União, não alugado a terceiros. Essa cobrança é:',alternativas:['Válida, pois o IPTU é imposto municipal.','Válida, mas com alíquota reduzida.','Vedada pela imunidade tributária recíproca.','Válida se a União for notificada.'],gabarito:'C',comentario:'É vedado instituir impostos sobre patrimônio, renda ou serviços uns dos outros (imunidade recíproca). O imóvel da União, sem exploração econômica por terceiros, está protegido.',artigo:'Art. 150, VI, a, da CF/88'},
+ {numero:10,disciplina:'Empresarial',enunciado:'Na sociedade limitada, a responsabilidade de cada sócio é restrita ao valor de suas quotas, mas todos respondem:',alternativas:['Subsidiariamente pelas dívidas trabalhistas, sempre.','Solidariamente pela integralização do capital social.','Ilimitadamente pelas dívidas fiscais.','Apenas o administrador responde.'],gabarito:'B',comentario:'Na sociedade limitada, a responsabilidade de cada sócio é restrita ao valor de suas quotas, mas todos respondem solidariamente pela integralização do capital social.',artigo:'Art. 1.052 do Código Civil'}
+]};
+
+const TIPOS = ['Conteúdo','Legislação','Interpretação','Atenção'];
+const TIPO_DESC = {Conteúdo:'Não sabia a matéria',Legislação:'Errei artigo/súmula/prazo','Interpretação':'Li mal o enunciado/alternativas','Atenção':'Sabia, mas errei por desatenção'};
+
+/* ================= ESTADO ================= */
+const S = {uid:null,user:null,done:{},resp:{},erros:{},tent:{},shared:[],imported:[],
+ tab:'dias',qsub:'praticar',qfilt:{disc:'',stat:'nova'},qcur:null,qsel:null,errfilt:{tipo:'',disc:''},
+ exam:null,examView:'list'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sid=s=>String(s).replace(/[\/\s#?\[\]]/g,'_').slice(0,140);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function toast(m,ms=3500){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toastBox').append(t);setTimeout(()=>t.remove(),ms)}
+const uref=(...p)=>doc(db,'users',S.uid,...p);
+const ucol=(c)=>collection(db,'users',S.uid,c);
+async function safe(p){try{return await p}catch(e){console.error(e);toast('Erro ao sincronizar com o servidor: '+(e.code||e.message)+'. Verifique as regras do Firestore.',6000)}}
+
+/* ================= TEMA ================= */
+(function(){const t=localStorage.getItem('oab-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})();
+$('#btnTheme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('oab-theme',t)};
+
+/* ================= AUTH ================= */
+$('#btnLogin').onclick=async()=>{
+ $('#loginErr').classList.add('hidden');
+ try{await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){const m=e.code==='auth/unauthorized-domain'?'Domínio não autorizado no Firebase Auth. Adicione este domínio em Authentication › Settings › Authorized domains.':e.code==='auth/popup-closed-by-user'?'Login cancelado.':('Falha no login: '+(e.code||e.message));
+  const el=$('#loginErr');el.textContent=m;el.classList.remove('hidden')}
+};
+$('#btnOut').onclick=()=>{if(S.exam)stopTimer();signOut(auth)};
+onAuthStateChanged(auth,async u=>{
+ if(!u){S.uid=null;$('#app').classList.add('hidden');$('#login').classList.remove('hidden');return}
+ S.uid=u.uid;S.user=u;
+ $('#uName').textContent=u.displayName||u.email;$('#uImg').src=u.photoURL||'';$('#uImg').style.display=u.photoURL?'':'none';
+ $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+ await loadAll();render();
+});
+
+async function loadAll(){
+ S.done={};S.resp={};S.erros={};S.tent={};S.shared=[];S.imported=[];
+ const g=async(c,fn)=>{const s=await safe(getDocs(ucol(c)));s&&s.forEach(fn)};
+ const p=await safe(getDoc(uref('estudo','progresso')));if(p&&p.exists())S.done=p.data().done||{};
+ await g('respostas',d=>S.resp[d.id]=d.data());
+ await g('erros',d=>S.erros[d.id]=d.data());
+ await g('simulados',d=>S.tent[d.id]=d.data());
+ await g('banco',d=>S.imported.push(d.data()));
+ const sh=await safe(getDocs(collection(db,'simulados_compartilhados')));
+ sh&&sh.forEach(d=>S.shared.push({...d.data(),id:d.id}));
+}
+
+/* ================= NAVEGAÇÃO ================= */
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render();scrollTo(0,0)};
+function render(){
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hidden',t.id!=='tab-'+S.tab));
+ ({dias:renderDias,questoes:renderQuestoes,simulados:renderSimulados,painel:renderPainel})[S.tab]();
+}
+
+/* ================= 30 DIAS ================= */
+const totalTopics=DIAS.reduce((a,d)=>a+d.topics.length,0);
+const doneCount=d=>d.topics.filter((_,i)=>S.done[d.n+'-'+i]).length;
+function renderDias(){
+ const t=Object.keys(S.done).filter(k=>S.done[k]).length;
+ const open=document.querySelector('details.dia[open]')?.dataset.n;
+ $('#tab-dias').innerHTML=`
+ <div class="card"><h2>Progresso geral</h2>
+  <div class="row"><b>${pct(t,totalTopics)}%</b><span class="muted">${t} de ${totalTopics} tópicos • ${DIAS.filter(d=>doneCount(d)===d.topics.length).length}/30 dias concluídos</span></div>
+  <div class="bar" style="margin-top:.5rem"><i style="width:${pct(t,totalTopics)}%"></i></div>
+ </div>`+DIAS.map(d=>{const c=doneCount(d),p=pct(c,d.topics.length);
+  return `<details class="dia ${c===d.topics.length?'full':''}" data-n="${d.n}" ${String(d.n)===open?'open':''}>
+   <summary><div class="dnum">${d.n}</div><div class="grow"><b>Dia ${d.n} — ${esc(d.t)}</b>
+   <div class="bar ${p===100?'g':''}" style="margin-top:.4rem"><i style="width:${p}%"></i></div></div><span class="muted">${c}/${d.topics.length}</span></summary>
+   <div class="body">${d.topics.map((tp,i)=>`<label class="topic ${S.done[d.n+'-'+i]?'done':''}"><input type="checkbox" data-k="${d.n}-${i}" ${S.done[d.n+'-'+i]?'checked':''}><span>${esc(tp)}</span></label>`).join('')}</div>
+  </details>`}).join('');
+}
+$('#tab-dias').addEventListener('change',async e=>{
+ const k=e.target.dataset?.k;if(!k)return;
+ if(e.target.checked)S.done[k]=true;else delete S.done[k];
+ renderDias();
+ await safe(setDoc(uref('estudo','progresso'),{done:S.done,atualizadoEm:serverTimestamp()}));
+});
+
+/* ================= QUESTÕES ================= */
+const allQuestions=()=>[...BANCO,...S.imported];
+function qStatus(q){const r=S.resp[q.id];return !r?'nova':r.ok?'certa':'errada'}
+function altList(q){return (q.alternativas||[]).map((t,i)=>({l:'ABCDE'[i],t}))}
+function comentHtml(q,marcada){
+ const alts=altList(q);const corr=alts.find(a=>a.l===q.gabarito);
+ let h=`<div class="coment ${marcada&&marcada!==q.gabarito?'bad':'ok'}">
+ <p><b>✅ Gabarito: ${esc(q.gabarito)}</b>${corr?' — '+esc(corr.t):''}</p>
+ ${q.artigo?`<p>📖 <b>Fundamento:</b> ${esc(q.artigo)}</p>`:''}
+ ${q.comentario?`<p>💬 <b>Comentário:</b> ${esc(q.comentario)}</p>`:''}`;
+ if(marcada&&marcada!==q.gabarito){const m=alts.find(a=>a.l===marcada);
+  const porque=q.porque&&q.porque[marcada];
+  h+=`<p>❌ <b>Por que a alternativa ${esc(marcada)} está errada:</b> ${m?'“'+esc(m.t)+'” — ':''}${porque?esc(porque):'não corresponde ao que determina '+esc(q.artigo||'a norma aplicável')+', conforme explicado no comentário acima.'}</p>`}
+ if(!marcada)h+=`<p>⚠️ <b>Questão em branco.</b></p>`;
+ return h+'</div>';
+}
+function renderQuestoes(){
+ const T=$('#tab-questoes');
+ T.innerHTML=`<div class="subtabs">
+  <button data-sub="praticar" class="${S.qsub==='praticar'?'on':''}">📝 Praticar</button>
+  <button data-sub="caderno" class="${S.qsub==='caderno'?'on':''}">📕 Caderno de Erros (${Object.keys(S.erros).length})</button>
+  <span class="grow"></span><button id="btnImpQ">⬆️ Importar questões (JSON)</button></div>
+  <div id="qbody"></div>`;
+ S.qsub==='praticar'?renderPratica():renderCaderno();
+}
+$('#tab-questoes').addEventListener('click',e=>{
+ const sub=e.target.closest('[data-sub]');if(sub){S.qsub=sub.dataset.sub;renderQuestoes();return}
+ if(e.target.closest('#btnImpQ'))return openImport('questoes');
+});
+function qPool(){
+ return allQuestions().filter(q=>(!S.qfilt.disc||q.disciplina===S.qfilt.disc)&&(S.qfilt.stat==='todas'||qStatus(q)===S.qfilt.stat||(S.qfilt.stat==='nova'&&S.qcur===q.id)));
+}
+function pickNext(){
+ const pool=qPool().filter(q=>q.id!==S.qcur);
+ const q=pool[Math.floor(Math.random()*pool.length)];
+ S.qcur=q?q.id:null;S.qsel=null;
+}
+function renderPratica(){
+ const qs=allQuestions();const discs=[...new Set(qs.map(q=>q.disciplina))].sort();
+ if(!S.qcur||!qs.find(q=>q.id===S.qcur))pickNext();
+ const q=qs.find(x=>x.id===S.qcur);
+ const answered=S.qsel!==null;
+ const fb=`<div class="card row noprint">
+  <select id="fDisc"><option value="">Todas as disciplinas</option>${discs.map(d=>`<option ${S.qfilt.disc===d?'selected':''}>${esc(d)}</option>`).join('')}</select>
+  <select id="fStat">${[['nova','Não respondidas'],['errada','Que errei'],['certa','Que acertei'],['todas','Todas']].map(([v,l])=>`<option value="${v}" ${S.qfilt.stat===v?'selected':''}>${l}</option>`).join('')}</select>
+  <span class="muted">${qs.length} questões no banco • ${qs.filter(x=>S.resp[x.id]).length} respondidas</span></div>`;
+ let body;
+ if(!q){body=`<div class="card"><p>Nenhuma questão com esses filtros. 🎉 Altere o filtro ou importe novos lotes.</p></div>`}
+ else{
+  const marcada=answered?S.qsel:null;
+  const prev=S.resp[q.id];
+  body=`<div class="card"><div class="row"><span class="pill">${esc(q.disciplina)}</span>${prev&&!answered?`<span class="pill ${prev.ok?'ok':'bad'}">${prev.ok?'Já acertou':'Já errou'}</span>`:''}</div>
+  <p class="enun" style="margin:.8rem 0">${esc(q.enunciado)}</p>
+  ${altList(q).map(a=>{let c='alt';if(answered){if(a.l===q.gabarito)c+=' right';else if(a.l===marcada)c+=' wrong'}return `<button class="${c}" data-alt="${a.l}" ${answered?'disabled':''}><b>${a.l})</b><span>${esc(a.t)}</span></button>`}).join('')}
+  ${answered?comentHtml(q,marcada)+(marcada!==q.gabarito?`<div class="coment bad" style="margin-top:.5rem"><p><b>📕 Salvo no Caderno de Erros.</b> Classifique o motivo do erro:</p><div class="row tipos">${TIPOS.map(t=>`<button class="sm ${S.erros[sid(q.id)]?.tipo===t?'on':''}" data-tipo="${t}" title="${TIPO_DESC[t]}">${t}</button>`).join('')}</div></div>`:'')+`<p><button class="pri" id="btnNext">Próxima questão ➜</button></p>`:`<p class="muted">Escolha uma alternativa.</p>`}
+  </div>`}
+ $('#qbody').innerHTML=fb+body;
+}
+$('#tab-questoes').addEventListener('change',e=>{
+ if(e.target.id==='fDisc'){S.qfilt.disc=e.target.value;S.qcur=null;renderPratica()}
+ if(e.target.id==='fStat'){S.qfilt.stat=e.target.value;S.qcur=null;renderPratica()}
+ if(e.target.dataset?.retipo){setErroTipo(e.target.dataset.retipo,e.target.value)}
+ if(e.target.id==='eTipo'){S.errfilt.tipo=e.target.value;renderCaderno()}
+ if(e.target.id==='eDisc'){S.errfilt.disc=e.target.value;renderCaderno()}
+});
+$('#tab-questoes').addEventListener('click',async e=>{
+ const alt=e.target.closest('[data-alt]');
+ if(alt&&S.qsel===null){
+  const q=allQuestions().find(x=>x.id===S.qcur);S.qsel=alt.dataset.alt;
+  await registrarResposta(q,S.qsel,'banco');renderPratica();return}
+ if(e.target.id==='btnNext'){if(S.qfilt.stat==='nova'||true)pickNext();renderPratica();return}
+ const t=e.target.closest('[data-tipo]');
+ if(t){await setErroTipo(sid(S.qcur),t.dataset.tipo);renderPratica();return}
+ const del=e.target.closest('[data-deltree]');
+ if(del){const id=del.dataset.deltree;delete S.erros[id];renderCaderno();await safe(deleteDoc(uref('erros',id)));return}
+ const rp=e.target.closest('[data-retry]');
+ if(rp){S.qsub='praticar';S.qfilt={disc:'',stat:'todas'};S.qcur=rp.dataset.retry;S.qsel=null;renderQuestoes()}
+});
+async function registrarResposta(q,marcada,origem,batch){
+ const ok=marcada===q.gabarito;const id=sid(q.id);
+ const r={qid:q.id,disciplina:q.disciplina,ok,marcada:marcada||'',origem,ts:Date.now()};
+ S.resp[q.id]=r;
+ const ops=[];
+ if(batch){batch.set(uref('respostas',id),r)}else ops.push(safe(setDoc(uref('respostas',id),r)));
+ if(!ok){
+  const prev=S.erros[id];
+  const e={qid:q.id,tipo:prev?.tipo||(marcada?'Conteúdo':'Atenção'),disciplina:q.disciplina,marcada:marcada||'',origem,ts:Date.now(),
+   questao:{enunciado:q.enunciado,alternativas:q.alternativas,gabarito:q.gabarito,comentario:q.comentario||'',artigo:q.artigo||'',porque:q.porque||null}};
+  S.erros[id]=e;
+  if(batch)batch.set(uref('erros',id),e);else ops.push(safe(setDoc(uref('erros',id),e)));
+ }
+ await Promise.all(ops);
+}
+async function setErroTipo(id,tipo){
+ if(!S.erros[id])return;S.erros[id].tipo=tipo;
+ await safe(setDoc(uref('erros',id),{tipo},{merge:true}));
+ if(S.qsub==='caderno')renderCaderno();
+}
+function renderCaderno(){
+ const list=Object.entries(S.erros).filter(([,e])=>(!S.errfilt.tipo||e.tipo===S.errfilt.tipo)&&(!S.errfilt.disc||e.disciplina===S.errfilt.disc)).sort((a,b)=>b[1].ts-a[1].ts);
+ const discs=[...new Set(Object.values(S.erros).map(e=>e.disciplina))].sort();
+ $('#qbody').innerHTML=`<div class="card row">
+  <select id="eTipo"><option value="">Todos os tipos</option>${TIPOS.map(t=>`<option ${S.errfilt.tipo===t?'selected':''}>${t}</option>`).join('')}</select>
+  <select id="eDisc"><option value="">Todas as disciplinas</option>${discs.map(d=>`<option ${S.errfilt.disc===d?'selected':''}>${esc(d)}</option>`).join('')}</select>
+  <span class="muted">${list.length} erro(s)</span></div>`+
+ (list.length?list.map(([id,e])=>{const q={...e.questao,id:e.qid};return `<div class="card">
+  <div class="row"><span class="pill">${esc(e.disciplina)}</span><span class="pill warn">${esc(e.tipo)}</span><span class="muted">${e.origem==='banco'?'Banco de questões':'Simulado: '+esc(e.origem)}</span><span class="grow"></span>
+   <select data-retipo="${esc(id)}">${TIPOS.map(t=>`<option ${e.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+  <p class="enun">${esc(q.enunciado)}</p>
+  <ul class="muted" style="padding-left:1.2rem">${altList(q).map(a=>`<li>${a.l}) ${esc(a.t)}</li>`).join('')}</ul>
+  ${comentHtml(q,e.marcada)}
+  <div class="row" style="margin-top:.6rem"><button class="sm" data-retry="${esc(e.qid)}" ${e.origem==='banco'?'':'disabled title="Disponível para questões do banco"'}>🔁 Refazer</button><button class="sm" data-deltree="${esc(id)}">✔️ Dominei (remover)</button></div></div>`}).join(''):`<div class="card"><p>Nenhum erro registrado ainda. Erros em questões e simulados aparecerão aqui automaticamente.</p></div>`);
+}
+
+/* ================= IMPORTAÇÃO ================= */
+function openImport(kind){
+ const ex=kind==='exame'?`{
+  "exame": "Exame XL",
+  "ano": 2024,
+  "questoes": [
+    {"numero": 1, "disciplina": "Ética", "enunciado": "...",
+     "alternativas": ["texto A","texto B","texto C","texto D"],
+     "gabarito": "B", "comentario": "...", "artigo": "Art. 7º, Lei 8.906/94"}
+  ]
+}`:`[
+  {"disciplina": "Civil", "enunciado": "...",
+   "alternativas": ["texto A","texto B","texto C","texto D"],
+   "gabarito": "C", "comentario": "...", "artigo": "Art. 206, CC"}
+]`;
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="card"><h2>${kind==='exame'?'Importar Exame (JSON)':'Importar lote de questões (JSON)'}</h2>
+ <p class="muted">${kind==='exame'?'O exame ficará disponível para todos os usuários autorizados (coleção compartilhada); respostas e notas continuam individuais.':'As questões ficam salvas apenas na sua conta.'} Alternativas: lista de textos (A, B, C, D) e <code>gabarito</code> como letra.</p>
+ <input type="file" id="impFile" accept=".json,application/json"><p></p>
+ <textarea id="impTxt" placeholder='${esc(ex)}'></textarea>
+ <p class="err" id="impErr" style="color:var(--bad)"></p>
+ <div class="row"><button class="pri" id="impOk">Importar</button><button id="impCancel">Cancelar</button></div></div>`;
+ document.body.append(m);
+ m.querySelector('#impCancel').onclick=()=>m.remove();
+ m.querySelector('#impFile').onchange=async e=>{const f=e.target.files[0];if(f)m.querySelector('#impTxt').value=await f.text()};
+ m.querySelector('#impOk').onclick=async()=>{
+  const err=m.querySelector('#impErr');err.textContent='';
+  try{
+   const data=JSON.parse(m.querySelector('#impTxt').value);
+   if(kind==='exame'){const ex=normExame(data);await importExame(ex)}
+   else{await importQuestoes(data)}
+   m.remove();
+  }catch(e){err.textContent='Erro: '+e.message}
+ };
+}
+function normAlts(a){
+ if(Array.isArray(a))return a.map(x=>String(x).replace(/^\s*\(?[A-Ea-e][\)\.\-:]\s+/,'').trim());
+ if(a&&typeof a==='object')return Object.keys(a).sort().map(k=>String(a[k]));
+ throw new Error('"alternativas" deve ser uma lista ou objeto {A:..,B:..}');
+}
+function normGab(g,n){
+ let x=String(g??'').trim().toUpperCase();
+ if(/^[1-5]$/.test(x))x='ABCDE'[+x-1];
+ if(!/^[A-E]$/.test(x))throw new Error('Gabarito inválido na questão '+n+' (use A, B, C ou D)');
+ return x;
+}
+function normQ(q,i){
+ if(!q||typeof q!=='object')throw new Error('Questão '+(i+1)+' inválida');
+ const alt=normAlts(q.alternativas);
+ if(!q.enunciado)throw new Error('Questão '+(i+1)+' sem enunciado');
+ if(alt.length<2||alt.length>5)throw new Error('Questão '+(i+1)+' deve ter de 2 a 5 alternativas');
+ const gab=normGab(q.gabarito,i+1);
+ if('ABCDE'.indexOf(gab)>=alt.length)throw new Error('Gabarito da questão '+(i+1)+' fora das alternativas');
+ return {numero:q.numero??i+1,disciplina:String(q.disciplina||'Geral'),enunciado:String(q.enunciado),alternativas:alt,gabarito:gab,comentario:String(q.comentario||''),artigo:String(q.artigo||'')};
+}
+function normExame(d){
+ if(!d||!Array.isArray(d.questoes)||!d.questoes.length)throw new Error('JSON precisa conter { exame, ano, questoes: [...] }');
+ if(!d.exame)throw new Error('Campo "exame" é obrigatório');
+ const qs=d.questoes.map(normQ);
+ qs.forEach((q,i)=>q.numero=i+1);
+ return {exame:String(d.exame),ano:Number(d.ano)||null,questoes:qs};
+}
+async function importExame(ex){
+ const id=sid('ex-'+ex.exame+'-'+ex.ano);
+ const dados={...ex,criadoPor:S.uid,criadoEm:serverTimestamp()};
+ await setDoc(doc(db,'simulados_compartilhados',id),dados);
+ const i=S.shared.findIndex(s=>s.id===id);const obj={...ex,id,criadoPor:S.uid};
+ if(i>=0)S.shared[i]=obj;else S.shared.push(obj);
+ toast('Exame importado: '+ex.exame+' ('+ex.questoes.length+' questões)');
+ if(S.tab==='simulados')renderSimulados();
+}
+async function importQuestoes(d){
+ const arr=Array.isArray(d)?d:d?.questoes;
+ if(!Array.isArray(arr)||!arr.length)throw new Error('Esperado uma lista de questões ou { questoes: [...] }');
+ const qs=arr.map(normQ).map(q=>({id:'imp-'+hash(q.enunciado+q.alternativas.join('|')),disciplina:q.disciplina,enunciado:q.enunciado,alternativas:q.alternativas,gabarito:q.gabarito,comentario:q.comentario,artigo:q.artigo}));
+ for(let i=0;i<qs.length;i+=400){const b=writeBatch(db);qs.slice(i,i+400).forEach(q=>b.set(uref('banco',q.id),q));await b.commit()}
+ qs.forEach(q=>{const i=S.imported.findIndex(x=>x.id===q.id);if(i>=0)S.imported[i]=q;else S.imported.push(q)});
+ toast(qs.length+' questão(ões) importada(s)');S.qcur=null;
+ if(S.tab==='questoes')renderQuestoes();
+}
+
+/* ================= SIMULADOS ================= */
+const exams=()=>[DEMO,...S.shared.slice().sort((a,b)=>String(b.ano).localeCompare(String(a.ano)))];
+const examLimit=n=>n>=80?5*3600e3:n*225e3;
+const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+function renderSimulados(){
+ const T=$('#tab-simulados');
+ if(S.examView==='run')return renderProva();
+ if(S.examView==='result')return renderResultado();
+ T.innerHTML=`<div class="row" style="margin-bottom:1rem"><h2 class="grow" style="margin:0">Exames anteriores</h2><button class="pri" id="btnImpEx">⬆️ Importar Exame (JSON)</button></div>
+ <p class="muted">Modo Prova Real: cronômetro regressivo (5h para 80 questões; 3min45s por questão nos demais), correção apenas ao finalizar. Meta de aprovação: <b>40 pontos</b>; alvo ideal: <b>50+</b>.</p>`+
+ exams().map(ex=>{const t=S.tent[sid(ex.id)];const st=!t?'Não iniciado':t.status==='andamento'?'Em andamento':'Concluído';
+  const cls=!t?'':t.status==='andamento'?'warn':'ok';
+  return `<div class="card"><div class="row"><div class="grow"><h3 style="margin:0">${esc(ex.exame)}</h3>
+   <div class="muted">${ex.ano?ex.ano+' • ':''}${ex.questoes.length} questões${ex.demo?' • embutido':''} • tempo: ${fmtT(examLimit(ex.questoes.length)).slice(0,5)}h</div></div>
+   <span class="pill ${cls}">${st}</span>${t?.status==='concluido'?`<span class="pill ${t.nota>=50?'ok':t.nota>=40?'':'bad'}">Nota: ${t.nota}/${t.total}</span>`:''}</div>
+   ${t?.historico?.length?`<p class="muted">Tentativas anteriores: ${t.historico.map(h=>h.nota+'/'+h.total).join(' • ')}</p>`:''}
+   <div class="row" style="margin-top:.6rem">
+   ${!t?`<button class="pri" data-ex="${esc(ex.id)}" data-a="start">▶️ Iniciar prova</button>`:t.status==='andamento'?`<button class="pri" data-ex="${esc(ex.id)}" data-a="resume">⏱️ Continuar</button><button data-ex="${esc(ex.id)}" data-a="restart">Reiniciar</button>`:`<button class="pri" data-ex="${esc(ex.id)}" data-a="review">📖 Ver correção</button><button data-ex="${esc(ex.id)}" data-a="restart">🔁 Refazer</button>`}
+   </div></div>`}).join('');
+}
+$('#tab-simulados').addEventListener('click',async e=>{
+ if(e.target.id==='btnImpEx')return openImport('exame');
+ const b=e.target.closest('[data-a]');
+ if(b){
+  const ex=exams().find(x=>x.id===b.dataset.ex);const a=b.dataset.a;
+  if(a==='start'||a==='restart'){
+   if(a==='restart'&&!confirm('Iniciar uma nova tentativa? A nota atual ficará no histórico.'))return;
+   const old=S.tent[sid(ex.id)];
+   const t={exameId:ex.id,titulo:ex.exame,status:'andamento',respostas:{},marcadas:{},atual:1,inicio:Date.now(),limiteMs:examLimit(ex.questoes.length),total:ex.questoes.length,historico:old?.historico||[]};
+   if(old?.status==='concluido')t.historico=[...t.historico,{nota:old.nota,total:old.total,fim:old.fim}];
+   S.tent[sid(ex.id)]=t;saveTent(ex.id,true);
+  }
+  S.exam=ex;S.examView=a==='review'?'result':'run';
+  if(a==='review')S.examReview=true;else S.examReview=false;
+  renderSimulados();if(S.examView==='run')startTimer();return;
+ }
+ const act=e.target.closest('[data-p]');if(!act)return;
+ const t=S.tent[sid(S.exam.id)];const p=act.dataset.p;
+ if(p==='go'){t.atual=+act.dataset.n;renderProva();saveTent(S.exam.id)}
+ if(p==='alt'){if(t.respostas[t.atual]===act.dataset.l)delete t.respostas[t.atual];else t.respostas[t.atual]=act.dataset.l;renderProva();saveTent(S.exam.id)}
+ if(p==='mark'){if(t.marcadas[t.atual])delete t.marcadas[t.atual];else t.marcadas[t.atual]=true;renderProva();saveTent(S.exam.id)}
+ if(p==='prev'&&t.atual>1){t.atual--;renderProva();saveTent(S.exam.id)}
+ if(p==='next'&&t.atual<S.exam.questoes.length){t.atual++;renderProva();saveTent(S.exam.id)}
+ if(p==='fin'){
+  const br=S.exam.questoes.filter(q=>!t.respostas[q.numero]).length,mk=Object.keys(t.marcadas).length;
+  if(confirm(`Finalizar a prova?${br?`\n• ${br} questão(ões) em branco.`:''}${mk?`\n• ${mk} marcada(s) para revisão.`:''}\nApós finalizar não é possível alterar.`))finalizar();
+ }
+ if(p==='exit'){stopTimer();saveTent(S.exam.id,true);S.exam=null;S.examView='list';renderSimulados()}
+ if(p==='list'){S.exam=null;S.examView='list';renderSimulados()}
+ if(p==='retry'){const q=act.dataset.q;S.qsub='praticar';}
+});
+let saveT=null;
+function saveTent(id,now){
+ const k=sid(id);clearTimeout(saveT);
+ const go=()=>safe(setDoc(uref('simulados',k),S.tent[k]));
+ if(now)go();else saveT=setTimeout(go,600);
+}
+let timerI=null;
+function startTimer(){stopTimer();tick();timerI=setInterval(tick,1000)}
+function stopTimer(){clearInterval(timerI);timerI=null}
+function tick(){
+ if(S.examView!=='run'||!S.exam)return stopTimer();
+ const t=S.tent[sid(S.exam.id)];const left=t.inicio+t.limiteMs-Date.now();
+ const el=$('#timer');if(el){el.textContent=fmtT(left);el.classList.toggle('low',left<600e3)}
+ if(left<=0){stopTimer();toast('⏰ Tempo esgotado! Finalizando a prova...');finalizar()}
+}
+function renderProva(){
+ const ex=S.exam,t=S.tent[sid(ex.id)],n=t.atual,q=ex.questoes[n-1];
+ $('#tab-simulados').innerHTML=`
+ <div class="exam-top"><b class="grow">${esc(ex.exame)}</b><span>⏱️ <span class="timer" id="timer">--:--:--</span></span>
+  <span class="muted">${Object.keys(t.respostas).length}/${ex.questoes.length} respondidas</span>
+  <button data-p="exit" class="sm">Sair (continuar depois)</button><button data-p="fin" class="pri sm">Finalizar</button></div>
+ <div class="card"><div class="row"><span class="pill">Questão ${n}/${ex.questoes.length}</span><span class="pill">${esc(q.disciplina)}</span>${t.marcadas[n]?'<span class="pill warn">🚩 Marcada para revisão</span>':''}</div>
+  <p class="enun" style="margin:.8rem 0">${esc(q.enunciado)}</p>
+  ${altList(q).map(a=>`<button class="alt ${t.respostas[n]===a.l?'sel':''}" data-p="alt" data-l="${a.l}"><b>${a.l})</b><span>${esc(a.t)}</span></button>`).join('')}
+  <div class="row" style="margin-top:.8rem"><button data-p="prev" ${n===1?'disabled':''}>⬅️ Anterior</button><button data-p="mark">${t.marcadas[n]?'Desmarcar revisão':'🚩 Marcar para revisão'}</button><button data-p="next" ${n===ex.questoes.length?'disabled':''}>Próxima ➡️</button></div></div>
+ <div class="card"><div class="grid">${ex.questoes.map(x=>`<button data-p="go" data-n="${x.numero}" class="${x.numero===n?'cur':t.respostas[x.numero]?'ans':''} ${t.marcadas[x.numero]?'mk':''}">${x.numero}</button>`).join('')}</div>
+ <p class="muted">Azul: respondida • Contorno amarelo: marcada para revisão</p></div>`;
+ tick();
+}
+async function finalizar(){
+ stopTimer();
+ const ex=S.exam,k=sid(ex.id),t=S.tent[k];
+ let nota=0;const b=writeBatch(db);let any=false;
+ for(const q of ex.questoes){
+  const marc=t.respostas[q.numero]||'';const qq={...q,id:ex.id+':'+q.numero};
+  if(marc===q.gabarito)nota++;
+  await registrarResposta(qq,marc,ex.exame,{set:(r,d)=>{b.set(r,d);any=true}});
+ }
+ t.status='concluido';t.nota=nota;t.fim=Date.now();t.ate=ex.questoes.length;
+ b.set(uref('simulados',k),t);
+ await safe(b.commit());
+ S.examView='result';S.examReview=false;renderSimulados();scrollTo(0,0);
+}
+function renderResultado(){
+ const ex=S.exam,t=S.tent[sid(ex.id)];
+ const n=ex.questoes.length;const meta=n>=80?40:Math.ceil(n/2);const alvo=n>=80?50:Math.ceil(n*.625);
+ const cls=t.nota>=alvo?'ok':t.nota>=meta?'':'bad';
+ const msg=t.nota>=alvo?'🏆 Excelente! Acima de 50 pontos.':t.nota>=meta?'✅ Aprovado na 1ª fase (≥ 40 pontos). Busque 50+ para folga.':'❌ Abaixo da meta de 40 pontos. Foque no Caderno de Erros.';
+ const byD={};ex.questoes.forEach(q=>{const d=byD[q.disciplina]??={a:0,t:0};d.t++;if(t.respostas[q.numero]===q.gabarito)d.a++});
+ const wrong=ex.questoes.filter(q=>t.respostas[q.numero]!==q.gabarito);
+ $('#tab-simulados').innerHTML=`
+ <div class="row noprint" style="margin-bottom:1rem"><button data-p="list">⬅️ Voltar aos simulados</button></div>
+ <div class="card" style="text-align:center"><h2>${esc(ex.exame)}</h2>
+  <div class="score pill ${cls}" style="font-size:2.6rem;padding:.2rem 1.2rem">${t.nota} / ${t.total}</div>
+  <p><b>${msg}</b></p><p class="muted">Meta: ${meta} pontos • Alvo: ${alvo}+ pontos • Aproveitamento: ${pct(t.nota,t.total)}%</p>
+  <div class="bar" style="max-width:400px;margin:auto"><i style="width:${pct(t.nota,t.total)}%"></i></div></div>
+ <div class="card"><h3>Desempenho por disciplina</h3>${Object.entries(byD).sort((a,b)=>pct(a[1].a,a[1].t)-pct(b[1].a,b[1].t)).map(([d,v])=>discBar(d,v.a,v.t)).join('')}</div>
+ <div class="card"><h3>Gabarito</h3><div class="grid">${ex.questoes.map(q=>`<button class="${t.respostas[q.numero]===q.gabarito?'okq':'badq'}" disabled>${q.numero}</button>`).join('')}</div></div>
+ <h3>${wrong.length?`Correção comentada dos erros (${wrong.length})`:'Nenhum erro! 🎉'}</h3>
+ ${wrong.map(q=>`<div class="card"><div class="row"><span class="pill bad">Questão ${q.numero}</span><span class="pill">${esc(q.disciplina)}</span><span class="pill warn">${esc(S.erros[sid(ex.id+':'+q.numero)]?.tipo||'—')}</span></div>
+  <p class="enun">${esc(q.enunciado)}</p>
+  ${altList(q).map(a=>`<div class="alt ${a.l===q.gabarito?'right':a.l===t.respostas[q.numero]?'wrong':''}" style="cursor:default"><b>${a.l})</b><span>${esc(a.t)}</span></div>`).join('')}
+  ${comentHtml(q,t.respostas[q.numero]||null)}</div>`).join('')}
+ ${wrong.length?'<p class="muted">Esses erros foram enviados ao Caderno de Erros e ao Painel de Desempenho. Reclassifique o tipo de cada erro no Caderno.</p>':''}`;
+}
+function discBar(d,a,t){
+ const p=pct(a,t);const c=p<50?'c-r':p<=65?'c-y':p<=75?'c-b':'c-g';
+ return `<div class="disc ${c}"><div class="l"><span>${esc(d)}</span><b>${p}% <span class="muted">(${a}/${t})</span></b></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
+}
+
+/* ================= PAINEL & RELATÓRIO ================= */
+function statsDisc(){
+ const m={};Object.values(S.resp).forEach(r=>{const d=m[r.disciplina]??={a:0,t:0};d.t++;if(r.ok)d.a++});return m;
+}
+function renderPainel(){
+ const r=Object.values(S.resp);const tot=r.length,ac=r.filter(x=>x.ok).length,er=tot-ac;
+ const dm=statsDisc();const rank=Object.entries(dm).sort((a,b)=>pct(a[1].a,a[1].t)-pct(b[1].a,b[1].t)||b[1].t-a[1].t);
+ const t30=Object.keys(S.done).filter(k=>S.done[k]).length;
+ const tipoCnt=Object.fromEntries(TIPOS.map(t=>[t,0]));Object.values(S.erros).forEach(e=>tipoCnt[e.tipo]=(tipoCnt[e.tipo]||0)+1);
+ const nErros=Object.keys(S.erros).length;
+ const sims=Object.values(S.tent).filter(t=>t.status==='concluido');
+ const legend=`<div class="legend"><span class="c-r"><i></i>&lt; 50%</span><span class="c-y"><i></i>50–65%</span><span class="c-b"><i></i>65–75%</span><span class="c-g"><i></i>&gt; 75%</span></div>`;
+ $('#tab-painel').innerHTML=`
+ <h2>Painel de Desempenho</h2>
+ <div class="stats"><div class="stat"><b>${tot}</b>Questões respondidas</div><div class="stat"><b style="color:var(--ok)">${ac}</b>Acertos</div><div class="stat"><b style="color:var(--bad)">${er}</b>Erros</div><div class="stat"><b>${pct(ac,tot)}%</b>Aproveitamento</div></div>
+ <div class="card"><h3>Desempenho por disciplina</h3>${legend}${rank.length?rank.map(([d,v])=>discBar(d,v.a,v.t)).join(''):'<p class="muted">Responda questões ou faça um simulado para ver o desempenho por disciplina.</p>'}</div>
+ <div class="card"><h3>Simulados concluídos</h3>${sims.length?`<table><tr><th>Exame</th><th>Nota</th><th>Data</th></tr>${sims.map(s=>`<tr><td>${esc(s.titulo)}</td><td><b>${s.nota}/${s.total}</b></td><td>${new Date(s.fim).toLocaleDateString('pt-BR')}</td></tr>`).join('')}</table>`:'<p class="muted">Nenhum simulado concluído.</p>'}</div>
+
+ <div id="relatorio" class="card">
+  <div class="row"><h2 class="grow" style="margin:0">📋 Relatório Final</h2><button class="pri noprint" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div>
+  <p class="muted">${esc(S.user.displayName||S.user.email)} • gerado em ${new Date().toLocaleString('pt-BR')}</p>
+  <h3>1. Progresso dos 30 dias</h3>
+  <p><b>${pct(t30,totalTopics)}%</b> concluído (${t30}/${totalTopics} tópicos) • ${DIAS.filter(d=>doneCount(d)===d.topics.length).length}/30 dias completos</p>
+  <div class="bar"><i style="width:${pct(t30,totalTopics)}%"></i></div>
+  <table style="margin-top:.6rem">${DIAS.map(d=>`<tr class="rel-item"><td>Dia ${d.n}</td><td>${esc(d.t)}</td><td>${doneCount(d)}/${d.topics.length}</td><td>${pct(doneCount(d),d.topics.length)}%</td></tr>`).join('')}</table>
+  <h3 style="margin-top:1.2rem">2. Ranking de disciplinas (da pior para a melhor)</h3>
+  ${rank.length?`<table><tr><th>#</th><th>Disciplina</th><th>Acertos</th><th>%</th></tr>${rank.map(([d,v],i)=>{const p=pct(v.a,v.t);const c=p<50?'var(--bad)':p<=65?'var(--warn)':p<=75?'var(--blue)':'var(--ok)';return `<tr class="rel-item"><td>${i+1}</td><td>${esc(d)}</td><td>${v.a}/${v.t}</td><td><b style="color:${c}">${p}%</b></td></tr>`}).join('')}</table>`:'<p class="muted">Sem dados.</p>'}
+  <h3 style="margin-top:1.2rem">3. Distribuição dos erros por tipo</h3>
+  ${TIPOS.map(t=>{const c=tipoCnt[t]||0;return `<div class="disc c-b"><div class="l"><span>${t} <span class="muted">— ${TIPO_DESC[t]}</span></span><b>${c} (${pct(c,nErros)}%)</b></div><div class="bar"><i style="width:${pct(c,nErros)}%"></i></div></div>`}).join('')}
+  <h3 style="margin-top:1.2rem">4. Erros comentados (${nErros})</h3>
+  ${nErros?Object.values(S.erros).sort((a,b)=>a.disciplina.localeCompare(b.disciplina)).map(e=>{const q=e.questao;const alts=altList(q);const g=alts.find(a=>a.l===q.gabarito);return `<div class="rel-item"><b>[${esc(e.disciplina)} • ${esc(e.tipo)}]</b> ${esc(q.enunciado)}<br>
+   <span class="muted">Marcou: ${esc(e.marcada||'em branco')} • Gabarito: <b>${esc(q.gabarito)}</b>${g?' — '+esc(g.t):''}</span><br>
+   ${q.artigo?'📖 '+esc(q.artigo)+'<br>':''}${q.comentario?'💬 '+esc(q.comentario):''}</div>`}).join(''):'<p class="muted">Nenhum erro registrado.</p>'}
+ </div>`;
+}
+
+/* expõe para o botão de impressão inline */
+window.print=window.print.bind(window);
+</script>
+</body>
+</html>
