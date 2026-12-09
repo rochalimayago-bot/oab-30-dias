@@ -309,6 +309,7 @@ async function loadAll(){
  await g('banco',d=>S.imported.push(d.data()));
  const sh=await safe(getDocs(collection(db,'simulados_compartilhados')));
  sh&&sh.forEach(d=>S.shared.push({...d.data(),id:d.id}));
+ await loadFixos();
 }
 
 /* ================= NAVEGAÇÃO ================= */
@@ -349,11 +350,12 @@ function qStatus(q){const r=S.resp[q.id];return !r?'nova':r.ok?'certa':'errada'}
 function altList(q){return (q.alternativas||[]).map((t,i)=>({l:'ABCDE'[i],t}))}
 function comentHtml(q,marcada){
  const alts=altList(q);const corr=alts.find(a=>a.l===q.gabarito);
- let h=`<div class="coment ${marcada&&marcada!==q.gabarito?'bad':'ok'}">
+ if(q.gabarito==='ANULADA')return `<div class="coment ok"><p><b>⚪ Questão anulada pela banca:</b> o ponto é atribuído a todos os candidatos.</p></div>`;
+ let h=`<div class="coment ${marcada&&!certa(q,marcada)?'bad':'ok'}">
  <p><b>✅ Gabarito: ${esc(q.gabarito)}</b>${corr?' — '+esc(corr.t):''}</p>
  ${q.artigo?`<p>📖 <b>Fundamento:</b> ${esc(q.artigo)}</p>`:''}
  ${q.comentario?`<p>💬 <b>Comentário:</b> ${esc(q.comentario)}</p>`:''}`;
- if(marcada&&marcada!==q.gabarito){const m=alts.find(a=>a.l===marcada);
+ if(marcada&&!certa(q,marcada)){const m=alts.find(a=>a.l===marcada);
   const porque=q.porque&&q.porque[marcada];
   h+=`<p>❌ <b>Por que a alternativa ${esc(marcada)} está errada:</b> ${m?'“'+esc(m.t)+'” — ':''}${porque?esc(porque):'não corresponde ao que determina '+esc(q.artigo||'a norma aplicável')+', conforme explicado no comentário acima.'}</p>`}
  if(!marcada)h+=`<p>⚠️ <b>Questão em branco.</b></p>`;
@@ -422,7 +424,7 @@ $('#tab-questoes').addEventListener('click',async e=>{
  if(rp){S.qsub='praticar';S.qfilt={disc:'',stat:'todas'};S.qcur=rp.dataset.retry;S.qsel=null;renderQuestoes()}
 });
 async function registrarResposta(q,marcada,origem,batch){
- const ok=marcada===q.gabarito;const id=sid(q.id);
+ const ok=certa(q,marcada);const id=sid(q.id);
  const r={qid:q.id,disciplina:q.disciplina,ok,marcada:marcada||'',origem,ts:Date.now()};
  S.resp[q.id]=r;
  const ops=[];
@@ -499,6 +501,7 @@ function normAlts(a){
 }
 function normGab(g,n){
  let x=String(g??'').trim().toUpperCase();
+ if(x==='ANULADA'||x==='ANULADO'||x==='*')return 'ANULADA';
  if(/^[1-5]$/.test(x))x='ABCDE'[+x-1];
  if(!/^[A-E]$/.test(x))throw new Error('Gabarito inválido na questão '+n+' (use A, B, C ou D)');
  return x;
@@ -539,7 +542,14 @@ async function importQuestoes(d){
 }
 
 /* ================= SIMULADOS ================= */
-const exams=()=>[DEMO,...S.shared.slice().sort((a,b)=>String(b.ano).localeCompare(String(a.ano)))];
+const EXAMES_FIXOS=[47,46,45,44,43];
+const certa=(q,m)=>q.gabarito==='ANULADA'||m===q.gabarito;
+async function loadFixos(){
+ const r=await Promise.all(EXAMES_FIXOS.map(async n=>{try{const x=await fetch('exames/oab-'+n+'.json',{cache:'no-cache'});if(!x.ok)throw 0;const d=await x.json();return {...d,id:'oab-'+n,fixo:true}}catch(e){return null}}));
+ S.fixos=r.filter(Boolean);
+ if(!S.fixos.length)console.warn('Exames da pasta exames/ não carregados (abra o site via http/https).');
+}
+const exams=()=>[DEMO,...(S.fixos||[]),...S.shared.filter(x=>!(S.fixos||[]).some(f=>f.id===x.id)).sort((a,b)=>String(b.ano).localeCompare(String(a.ano)))];
 const examLimit=n=>n>=80?5*3600e3:n*225e3;
 const fmtT=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
 function renderSimulados(){
@@ -551,7 +561,7 @@ function renderSimulados(){
  exams().map(ex=>{const t=S.tent[sid(ex.id)];const st=!t?'Não iniciado':t.status==='andamento'?'Em andamento':'Concluído';
   const cls=!t?'':t.status==='andamento'?'warn':'ok';
   return `<div class="card"><div class="row"><div class="grow"><h3 style="margin:0">${esc(ex.exame)}</h3>
-   <div class="muted">${ex.ano?ex.ano+' • ':''}${ex.questoes.length} questões${ex.demo?' • embutido':''} • tempo: ${fmtT(examLimit(ex.questoes.length)).slice(0,5)}h</div></div>
+   <div class="muted">${ex.ano?ex.ano+' • ':''}${ex.questoes.length} questões${ex.demo?' • embutido':ex.fixo?' • prova oficial (Tipo 1)':''} • tempo: ${fmtT(examLimit(ex.questoes.length)).slice(0,5)}h</div></div>
    <span class="pill ${cls}">${st}</span>${t?.status==='concluido'?`<span class="pill ${t.nota>=50?'ok':t.nota>=40?'':'bad'}">Nota: ${t.nota}/${t.total}</span>`:''}</div>
    ${t?.historico?.length?`<p class="muted">Tentativas anteriores: ${t.historico.map(h=>h.nota+'/'+h.total).join(' • ')}</p>`:''}
    <div class="row" style="margin-top:.6rem">
@@ -624,7 +634,7 @@ async function finalizar(){
  let nota=0;const b=writeBatch(db);let any=false;
  for(const q of ex.questoes){
   const marc=t.respostas[q.numero]||'';const qq={...q,id:ex.id+':'+q.numero};
-  if(marc===q.gabarito)nota++;
+  if(certa(q,marc))nota++;
   await registrarResposta(qq,marc,ex.exame,{set:(r,d)=>{b.set(r,d);any=true}});
  }
  t.status='concluido';t.nota=nota;t.fim=Date.now();t.ate=ex.questoes.length;
@@ -637,16 +647,17 @@ function renderResultado(){
  const n=ex.questoes.length;const meta=n>=80?40:Math.ceil(n/2);const alvo=n>=80?50:Math.ceil(n*.625);
  const cls=t.nota>=alvo?'ok':t.nota>=meta?'':'bad';
  const msg=t.nota>=alvo?'🏆 Excelente! Acima de 50 pontos.':t.nota>=meta?'✅ Aprovado na 1ª fase (≥ 40 pontos). Busque 50+ para folga.':'❌ Abaixo da meta de 40 pontos. Foque no Caderno de Erros.';
- const byD={};ex.questoes.forEach(q=>{const d=byD[q.disciplina]??={a:0,t:0};d.t++;if(t.respostas[q.numero]===q.gabarito)d.a++});
- const wrong=ex.questoes.filter(q=>t.respostas[q.numero]!==q.gabarito);
+ const byD={};ex.questoes.forEach(q=>{const d=byD[q.disciplina]??={a:0,t:0};d.t++;if(certa(q,t.respostas[q.numero]))d.a++});
+ const wrong=ex.questoes.filter(q=>!certa(q,t.respostas[q.numero]));
+ const anuladas=ex.questoes.filter(q=>q.gabarito==='ANULADA').length;
  $('#tab-simulados').innerHTML=`
  <div class="row noprint" style="margin-bottom:1rem"><button data-p="list">⬅️ Voltar aos simulados</button></div>
  <div class="card" style="text-align:center"><h2>${esc(ex.exame)}</h2>
   <div class="score pill ${cls}" style="font-size:2.6rem;padding:.2rem 1.2rem">${t.nota} / ${t.total}</div>
-  <p><b>${msg}</b></p><p class="muted">Meta: ${meta} pontos • Alvo: ${alvo}+ pontos • Aproveitamento: ${pct(t.nota,t.total)}%</p>
+  <p><b>${msg}</b></p><p class="muted">Meta: ${meta} pontos • Alvo: ${alvo}+ pontos • Aproveitamento: ${pct(t.nota,t.total)}%${anuladas?` • ${anuladas} questão(ões) anulada(s) pontuada(s) para todos`:''}</p>
   <div class="bar" style="max-width:400px;margin:auto"><i style="width:${pct(t.nota,t.total)}%"></i></div></div>
  <div class="card"><h3>Desempenho por disciplina</h3>${Object.entries(byD).sort((a,b)=>pct(a[1].a,a[1].t)-pct(b[1].a,b[1].t)).map(([d,v])=>discBar(d,v.a,v.t)).join('')}</div>
- <div class="card"><h3>Gabarito</h3><div class="grid">${ex.questoes.map(q=>`<button class="${t.respostas[q.numero]===q.gabarito?'okq':'badq'}" disabled>${q.numero}</button>`).join('')}</div></div>
+ <div class="card"><h3>Gabarito</h3><div class="grid">${ex.questoes.map(q=>`<button class="${certa(q,t.respostas[q.numero])?'okq':'badq'}" disabled>${q.numero}</button>`).join('')}</div></div>
  <h3>${wrong.length?`Correção comentada dos erros (${wrong.length})`:'Nenhum erro! 🎉'}</h3>
  ${wrong.map(q=>`<div class="card"><div class="row"><span class="pill bad">Questão ${q.numero}</span><span class="pill">${esc(q.disciplina)}</span><span class="pill warn">${esc(S.erros[sid(ex.id+':'+q.numero)]?.tipo||'—')}</span></div>
   <p class="enun">${esc(q.enunciado)}</p>
